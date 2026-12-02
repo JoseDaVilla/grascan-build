@@ -1,0 +1,48 @@
+# Decap CMS: panel para que un administrador interno actualice Tender Opportunities sin tocar código.
+# Cada tender es un archivo en src/content/tenders/. Al guardar, Decap hace un commit y el sitio se recompila.
+#
+# Hosting en Netlify (recomendado): activar Identity + Git Gateway y invitar al administrador por email.
+# En GitHub Pages: cambiar el backend por
+#   backend: { name: github, repo: JoseDaVilla/grascan-build, branch: main, base_url: <proxy OAuth> }
+# Pruebas en local: `npx decap-server` y abrir http://localhost:4321/grascan-build/admin/ con `npm run dev`.
+backend:
+  name: git-gateway
+  branch: main
+local_backend: true
+
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: tenders
+    label: Tender Opportunities
+    label_singular: Tender
+    description: Tenders shown on Subcontractors → Tender Opportunities. A tender whose closing date has passed is shown as Closed automatically.
+    folder: src/content/tenders
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: '{{year}}-{{slug}}'
+    summary: '{{title}} · closes {{closing}} · {{status}}'
+    sortable_fields: ['closing', 'title', 'status']
+    fields:
+      - { name: title, label: Project / tender name, widget: string }
+      - { name: location, label: Location, widget: string, hint: 'e.g. Toronto, Ontario' }
+      - name: sector
+        label: Sector
+        widget: select
+        required: false
+        options: ['Transit & Stations', 'Institutional', 'Commercial', 'Industrial', 'Multi-Unit Residential']
+      - { name: owner, label: Owner / client, widget: string, required: false }
+      - { name: packages, label: Packages / trades being tendered, widget: list, required: false, hint: 'One per line, e.g. Concrete & formwork' }
+      - { name: closing, label: Closing date & time (Toronto time), widget: datetime, picker_utc: false }
+      - { name: status, label: Status, widget: select, options: ['Open', 'Closed', 'Awarded'], default: 'Open' }
+      - { name: siteMeeting, label: Site meeting, widget: string, required: false, hint: 'e.g. Mandatory site meeting, Jan 20 at 10:00 AM' }
+      - { name: estimator, label: Estimator name, widget: string, required: false }
+      - { name: email, label: Estimator email, widget: string, required: false }
+      - { name: phone, label: Estimator phone, widget: string, required: false }
+      - { name: documents, label: Link to tender documents, widget: string, required: false, hint: 'Procore, SharePoint, Dropbox… (leave empty if documents are sent on request)' }
+      - { name: requirements, label: Requirements (DEI, Buy Ontario, experience…), widget: list, required: false }
+      - { name: example, label: Example listing (prototype only), widget: boolean, default: false }
+      - { name: body, label: Notes, widget: text, required: false }

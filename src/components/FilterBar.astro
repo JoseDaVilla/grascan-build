@@ -4,9 +4,9 @@
  * Mobile-first: en móvil es una fila con scroll horizontal.
  */
 interface Item { value: string; label: string; count?: number }
-interface Props { target: string; items: Item[]; label: string; tone?: 'light' | 'dark'; sticky?: boolean; allCount?: number; class?: string }
-const { target, items, label, tone = 'light', sticky = false, allCount, class: cls = '' } = Astro.props;
-const all: Item = { value: 'all', label: 'All', count: allCount };
+interface Props { target: string; items: Item[]; label: string; tone?: 'light' | 'dark'; sticky?: boolean; allCount?: number; class?: string; /** Parámetro de URL que preselecciona un filtro (?model=…). */ param?: string; allLabel?: string }
+const { target, items, label, tone = 'light', sticky = false, allCount, class: cls = '', param, allLabel = 'All' } = Astro.props;
+const all: Item = { value: 'all', label: allLabel, count: allCount };
 const dark = tone === 'dark';
 ---
 <div
@@ -19,6 +19,7 @@ const dark = tone === 'dark';
   <div
     class:list={['flex w-max gap-8 border-b md:w-full', dark ? 'border-bone/15' : 'border-ink/10']}
     data-filter-group={target}
+    data-filter-param={param}
     role="toolbar"
     aria-label={label}
   >

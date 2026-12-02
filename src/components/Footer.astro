@@ -2,7 +2,7 @@
 import { u } from '@/lib/url';
 import { site, menu, office } from '@/site.config';
 const careers = menu.find((m) => m.label === 'Careers');
-const groups = menu.filter((m) => ['About', 'Why Grascan Build', 'Health & Safety'].includes(m.label));
+const groups = menu.filter((m) => ['About', 'Safety', 'Subcontractors'].includes(m.label));
 import { services, markets } from '@/data/services';
 import { logo } from '@/lib/logo';
 import Logo from './Logo.astro';
@@ -23,13 +23,13 @@ const year = new Date().getFullYear();
 
       <div class="grid grid-cols-2 gap-10 sm:grid-cols-3 xl:grid-cols-5 lg:col-span-8">
         <div class="col-span-2 sm:col-span-1 sm:row-span-2 xl:row-span-1">
-          <p class="eyebrow mb-5"><a class="link-u text-gray" href={u('/services')}>Services</a></p>
+          <p class="eyebrow mb-5"><a class="link-u text-gray" href={u('/delivery-models')}>Delivery Models</a></p>
           <ul class="space-y-2 text-sm text-bone/80">
-            {services.map((s) => <li><a class="link-u" href={u(`/services#${s.slug}`)}>{s.title}</a></li>)}
+            {services.map((s) => <li><a class="link-u" href={u(`/delivery-models#${s.slug}`)}>{s.title}</a></li>)}
           </ul>
-          <p class="eyebrow mb-5 mt-10"><a class="link-u text-gray" href={u('/markets')}>Markets</a></p>
+          <p class="eyebrow mb-5 mt-10"><a class="link-u text-gray" href={u('/sectors')}>Sectors</a></p>
           <ul class="space-y-2 text-sm text-bone/80">
-            {markets.map((m) => <li><a class="link-u" href={u(`/markets#${m.slug}`)}>{m.title}</a></li>)}
+            {markets.map((m) => <li><a class="link-u" href={u(`/sectors#${m.slug}`)}>{m.title}</a></li>)}
           </ul>
         </div>
         {

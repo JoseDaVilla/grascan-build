@@ -11,13 +11,15 @@ import PageHero from '@/components/PageHero.astro';
 import ProjectCard from '@/components/ProjectCard.astro';
 import Media from '@/components/Media.astro';
 import Button from '@/components/Button.astro';
-import { sectors } from '@/site.config';
-import { projectsCopy, contactCopy } from '@/data/services';
+import { projectsCopy, contactCopy, services, markets } from '@/data/services';
 import { photos } from '@/data/photos';
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const used = sectors.filter((s) => projects.some((p) => p.data.sector === s));
-const count = (s: string) => projects.filter((p) => p.data.sector === s).length;
+// Filtros: Delivery Model (enlaces "Related projects" de /delivery-models → ?model=slug) y Sector (?sector=slug)
+const models = services.filter((s) => s.model);
+const sectorSlug = (title: string) => markets.find((m) => m.title === title)?.slug ?? title;
+const usedSectors = markets.filter((m) => projects.some((p) => sectorSlug(p.data.sector) === m.slug));
+const usedModels = models.filter((m) => projects.some((p) => (p.data.models as string[]).includes(m.slug)));
 const strip = (html: string) => html.replace(/<[^>]+>/g, '');
 ---
 
@@ -31,25 +33,31 @@ const strip = (html: string) => html.replace(/<[^>]+>/g, '');
       {
         projects.length > 0 ? (
           <>
-            <FilterBar target="project-grid" label="Filter by sector" sticky allCount={projects.length} items={used.map((s) => ({ value: s, label: s, count: count(s) }))} class="mb-10 md:mb-14" />
+            {usedModels.length > 0 && <FilterBar target="project-grid" label="Filter by delivery model" param="model" allLabel="All delivery models" items={usedModels.map((m) => ({ value: m.slug, label: m.title, count: projects.filter((p) => (p.data.models as string[]).includes(m.slug)).length }))} class="mb-4" />}
+            <FilterBar target="project-grid" label="Filter by sector" param="sector" allLabel="All sectors" allCount={projects.length} items={usedSectors.map((m) => ({ value: m.slug, label: m.title, count: projects.filter((p) => sectorSlug(p.data.sector) === m.slug).length }))} class="mb-10 md:mb-14" />
             <div id="project-grid" class="grid gap-x-8 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
               {projects.map((p, i) => (
-                <div class:list={[i % 7 === 0 && 'md:col-span-2']} data-tags={`${p.data.sector}`} style={`view-transition-name: p-${p.id}`}>
+                <div class:list={[i % 7 === 0 && 'md:col-span-2']} data-tags={[sectorSlug(p.data.sector), ...p.data.models].join('|')} style={`view-transition-name: p-${p.id}`}>
                   <ProjectCard project={p} index={i} size={i % 7 === 0 ? 'lg' : 'md'} eager={i < 2} />
                 </div>
               ))}
             </div>
-            <p class="py-20 text-center text-mute" data-filter-empty hidden>No projects in this sector yet.</p>
+            <p class="py-20 text-center text-mute" data-filter-empty hidden>No projects match this selection yet.</p>
           </>
         ) : (
           <div class="grid gap-12 lg:grid-cols-12 lg:items-center">
             <div class="lg:col-span-5" data-reveal>
+              <p class="mb-8 hidden border-l-2 border-steel bg-concrete px-5 py-4 text-ink" data-model-note data-models={JSON.stringify(Object.fromEntries(models.map((m) => [m.slug, m.title])))}></p>
               <p class="eyebrow text-mute">Portfolio coming soon</p>
               <h2 class="mt-5 font-editorial text-title">{projectsCopy.ourProjects.title}</h2>
               <p class="mt-6 text-lg text-ink/75">{projectsCopy.ourProjects.text}</p>
-              <p class="eyebrow mt-10 text-mute">What we build</p>
+              <p class="eyebrow mt-10 text-mute">Delivery models</p>
               <ul class="mt-4 flex flex-wrap gap-2">
-                {sectors.map((s) => <li class="border border-ink/15 px-3 py-1.5 text-sm text-ink/70">{s}</li>)}
+                {models.map((m) => <li><a href={u(`/delivery-models#${m.slug}`)} class="block border border-ink/15 px-3 py-1.5 text-sm text-ink/70 hover:border-steel hover:text-ink">{m.title}</a></li>)}
+              </ul>
+              <p class="eyebrow mt-8 text-mute">Sectors</p>
+              <ul class="mt-4 flex flex-wrap gap-2">
+                {markets.map((m) => <li><a href={u(`/sectors#${m.slug}`)} class="block border border-ink/15 px-3 py-1.5 text-sm text-ink/70 hover:border-steel hover:text-ink">{m.title}</a></li>)}
               </ul>
             </div>
             <div class="grid grid-cols-2 gap-4 lg:col-span-6 lg:col-start-7" data-reveal="mask">
@@ -73,3 +81,14 @@ const strip = (html: string) => html.replace(/<[^>]+>/g, '');
     </div>
   </section>
 </Base>
+
+<script>
+  // Sin proyectos publicados todavía: si se llega desde "Related projects" (?model=…), se indica el modelo elegido
+  const note = document.querySelector<HTMLElement>('[data-model-note]');
+  const model = new URLSearchParams(location.search).get('model');
+  const names: Record<string, string> = note ? JSON.parse(note.dataset.models!) : {};
+  if (note && model && names[model]) {
+    note.textContent = `${names[model]} projects will be published here as the Grascan Build portfolio grows.`;
+    note.classList.remove('hidden');
+  }
+</script>

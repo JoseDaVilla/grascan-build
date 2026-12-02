@@ -1,9 +1,11 @@
 ---
 /**
- * HOME — secciones en el orden del documento "STRUCTURE WEBSITE: GRASCAN BUILD":
- * Hero · texto del hero + statement · Built on experience · Our Foundation · A new chapter ·
- * Building on experience · What We Build · What We Do (Our Capabilities) · Where We Build ·
- * Featured Projects · Safety & Quality · News & Insights · Contact / Offices
+ * HOME — orden según las correcciones del cliente (dic. 2026), referencia Kenaidan ("clean and organized from top
+ * down: Years in Business – What We Do (Contractual Delivery Models) – What We Build (featured sectors)"):
+ * Hero · Years in Business · What We Do (Delivery Models) · What We Build (Sectors) · Safety First ·
+ * Built on Experience + Our Foundation · Featured Projects · News & Insights · Contact.
+ * "A new chapter", "Building on experience" y "Where We Build" salieron de la Home para dejarla más limpia
+ * (los textos siguen en src/data/services.ts por si se quieren recuperar).
  */
 import { u } from '@/lib/url';
 import { getCollection } from 'astro:content';
@@ -17,17 +19,15 @@ import NewsCard from '@/components/NewsCard.astro';
 import ContactBlock from '@/components/ContactBlock.astro';
 import Media from '@/components/Media.astro';
 import Icon from '@/components/Icon.astro';
+import { site } from '@/site.config';
 import { photos, marketPhotos } from '@/data/photos';
 import {
   heroCopy,
   story,
   foundation,
-  newChapter,
-  buildingOnExperience as boe,
   whatWeBuild,
   markets,
-  capabilities,
-  whereWeBuild,
+  services,
   projectsCopy,
   safety,
   safetyTopics,
@@ -40,6 +40,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 const featured = projects.filter((p) => p.data.featured).slice(0, 3);
 const news = (await getCollection('news')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 const safetyList = Object.values(safetyTopics);
+const years = new Date().getFullYear() - site.founded;
 ---
 
 <Base intro heroLogo>
@@ -53,110 +54,77 @@ const safetyList = Object.values(safetyTopics);
     gigantes que se deslizan a su sitio (data-drift). Ver src/scripts/scrollfx.ts.
   -->
 
-  <!-- 1 · BLANCO — Texto del hero (documento): frase centrada y texto en dos columnas -->
-  <section id="intro-statement" class="scroll-mt-(--header-h) bg-bone py-24 md:py-36">
+  <!-- 1 · BLANCO — Years in Business (Kenaidan): cifra grande + frase del hero -->
+  <section id="experience-years" class="scroll-mt-(--header-h) bg-bone py-24 md:py-32">
+    <div class="container-x grid gap-12 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-5" data-reveal>
+        <p class="eyebrow text-signal-ink">Years in Business</p>
+        <p class="mt-4 flex items-baseline gap-4 text-ink">
+          <span class="font-editorial text-[clamp(6rem,16vw,12rem)] leading-[0.85]" data-count={years}>{years}</span>
+          <span class="font-semiwide text-xl leading-tight md:text-2xl">years<br />building in Ontario</span>
+        </p>
+        <p class="mt-6 text-mute">Grascan Construction, since {site.founded}. Grascan Build brings that experience to building construction.</p>
+      </div>
+      <div class="lg:col-span-6 lg:col-start-7" data-reveal style="--d:1">
+        <p class="font-semiwide text-[clamp(1.3rem,2.2vw,1.9rem)] leading-snug text-ink">{heroCopy.lead}</p>
+        <p class="mt-6 leading-relaxed text-ink/70 md:text-lg [&_strong]:font-semibold [&_strong]:text-ink" set:html={heroCopy.paragraphs[0]} />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · STEEL BLUE — What We Do: modelos de entrega con una frase y sus proyectos relacionados (Percon / Kenaidan) -->
+  <section id="what-we-do" class="on-steel scroll-mt-(--header-h) py-24 md:py-32">
     <div class="container-x">
-      <p class="eyebrow text-signal-ink" data-reveal>Buildings & Development</p>
-      <p class="mt-6 max-w-5xl font-editorial text-[clamp(1.6rem,3.4vw,3.1rem)] leading-[1.06] text-ink" data-scrub>{heroCopy.lead}</p>
-      <span class="mt-12 block h-px w-16 bg-steel" aria-hidden="true"></span>
-      <div class="mt-12 grid max-w-6xl gap-8 leading-relaxed text-ink/70 md:grid-cols-2 md:gap-x-14 md:text-lg [&_strong]:font-semibold [&_strong]:text-ink" data-reveal style="--d:2">
-        {heroCopy.paragraphs.map((p, i) => <p class:list={[i === 0 && 'text-lead text-ink/85 md:col-span-2 md:max-w-4xl']} set:html={p} />)}
-      </div>
-      <div class="mt-12 flex flex-wrap gap-3" data-reveal style="--d:3">
-        <Button href={u('/contact?topic=project#form')}>Start a project</Button>
-        <Button href={u('/services')} variant="ghost">Our services</Button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3 · EDIFICIO — Built on experience: titular a la izquierda sobre fachada de vidrio -->
-  <section id="experience" class="on-dark relative scroll-mt-(--header-h) overflow-hidden bg-ink pt-28 pb-36 text-bone md:py-40">
-    <Media src={photos.glassFacade} alt="" class="absolute inset-0" imgClass="parallax" sizes="100vw" />
-    <!-- la foto se ve junto al titular y la capa se vuelve casi sólida bajo los párrafos (contraste) -->
-    <div class="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/92 to-ink"></div>
-    <div class="container-x relative">
-      <SplitText text="Built on experience.|Focused on what|comes next." accent={['next.']} class="max-w-5xl font-editorial text-display" />
-      <div class="mt-14 grid gap-10 md:mt-20 lg:grid-cols-12">
-        <div class="space-y-6 text-lg leading-relaxed text-bone/90 lg:col-span-6 lg:col-start-7" data-reveal>
-          {story.paragraphs.map((p) => <p>{p}</p>)}
-          <p class="!mt-10 border-t-2 border-sky bg-ink px-6 py-6 font-semiwide text-xl leading-snug text-bone md:text-2xl">{story.proposition}</p>
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <p class="eyebrow text-ink" data-reveal>What We Do</p>
+          <SplitText text="Delivery Models" accent={['Models']} class="mt-6 font-editorial text-display" />
         </div>
+        <p class="text-ink/80 md:text-lg lg:col-span-4 lg:col-start-9" data-reveal>The right contract for the project: our role is set by the delivery model, from a stipulated price to full design-build.</p>
       </div>
-    </div>
-  </section>
 
-  <!-- 4 · BLANCO — Our Foundation: título a la izquierda y los cuatro pilares como lista ordenada -->
-  <section id="foundation" class="bg-bone py-24 md:py-36">
-    <div class="container-x grid gap-12 lg:grid-cols-12">
-      <div class="lg:col-span-4">
-        <div class="lg:sticky lg:top-[calc(var(--header-h)+2.5rem)]">
-          <p class="eyebrow text-signal-ink" data-reveal>Grascan Build</p>
-          <h2 class="mt-5 font-editorial text-title" data-reveal>Our Foundation</h2>
-          <span class="mt-8 block h-0.5 w-10 bg-steel" aria-hidden="true"></span>
-        </div>
-      </div>
-      <ol class="border-b border-fog lg:col-span-8">
+      <ul class="mt-14 border-t border-ink/20 md:mt-20">
         {
-          foundation.map((f, i) => (
-            <li class="grid grid-cols-[3rem_1fr] gap-x-5 border-t border-fog py-8 md:grid-cols-[4.5rem_13rem_1fr] md:gap-x-8 md:py-10" data-reveal style={`--d:${i}`}>
-              <p class="font-wide text-2xl leading-none text-steel md:text-3xl">{f.n}</p>
-              <h3 class="font-semiwide text-xl uppercase leading-tight text-ink md:text-2xl">{f.title}</h3>
-              <div class="col-start-2 mt-3 md:col-start-3 md:mt-0">
-                <p class="text-ink md:text-lg">{f.lead}</p>
-                {f.detail && <p class="mt-2 text-sm leading-relaxed text-mute md:text-base">{f.detail}</p>}
-              </div>
+          services.map((s, i) => (
+            <li class="grid gap-3 border-b border-ink/20 py-7 md:grid-cols-[minmax(0,4fr)_minmax(0,6fr)_10.5rem] md:items-center md:gap-10 md:py-8" data-reveal style={`--d:${i % 3}`}>
+              <a href={u(`/delivery-models#${s.slug}`)} class="font-editorial text-[clamp(1.15rem,2vw,1.6rem)] leading-tight hover:underline">{s.title}</a>
+              <p class="text-ink/80 md:text-lg">{s.oneLiner}</p>
+              {s.model ? (
+                <a href={u(`/projects?model=${s.slug}`)} class="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold uppercase tracking-wide text-ink"><span class="link-u">Related projects</span><Icon name="arrow" class="size-3.5" /></a>
+              ) : (
+                <span class="text-sm text-ink/60">With every model</span>
+              )}
             </li>
           ))
         }
-      </ol>
+      </ul>
+      <div class="mt-12" data-reveal><Button href={u('/delivery-models')} variant="dark">All delivery models</Button></div>
     </div>
   </section>
 
-  <!-- 5 · STEEL BLUE — A new chapter: titular a la derecha, foto panorámica, texto en dos columnas -->
-  <section class="on-steel py-24 md:py-36">
+  <!-- 3 · BLANCO — What We Build: sectores (Transit & Stations primero y más grande: foco del cliente) -->
+  <section id="what-we-build" class="scroll-mt-(--header-h) bg-bone py-24 md:py-32">
     <div class="container-x">
-      <SplitText text="A new chapter|in the Grascan story" accent={['story']} class="font-editorial text-display lg:text-right" />
-      <div class="mt-12 md:mt-16" data-reveal="mask">
-        <Media src={photos.torontoNight} alt="Grascan night works along the Toronto waterfront" class="aspect-[4/3] md:aspect-[21/9]" imgClass="zoom-in object-[50%_40%]" sizes="100vw" />
-      </div>
-      <div class="mt-12 grid gap-8 text-ink/85 md:grid-cols-2 md:gap-14 md:text-lg [&_strong]:font-semibold [&_strong]:text-ink" data-reveal>
-        {newChapter.paragraphs.map((p, i) => <p class:list={[i === 0 && 'font-semiwide text-[clamp(1.35rem,2.2vw,1.9rem)] leading-snug text-ink']} set:html={p} />)}
-      </div>
-    </div>
-  </section>
-
-  <!-- 6 · EDIFICIO — Building on experience: titular gigante centrado -->
-  <section class="on-dark relative overflow-hidden bg-ink py-32 text-bone md:py-48">
-    <Media src={photos.curvedTower} alt="" class="absolute inset-0" imgClass="parallax" sizes="100vw" />
-    <div class="absolute inset-0 bg-ink/75"></div>
-    <div class="container-x relative">
-      <SplitText text="Building on|experience." accent={['experience.']} class="font-editorial text-mega" data-drift="left" />
-      <p class="mt-10 max-w-3xl text-lead text-bone/85" data-reveal style="--d:2">{boe.text}</p>
-    </div>
-  </section>
-
-  <!-- 7 · BLANCO — What We Build: titular a la izquierda, texto a la derecha, tarjetas escalonadas -->
-  <section id="what-we-build" class="scroll-mt-(--header-h) bg-bone py-24 md:py-36">
-    <div class="container-x">
-      <div class="grid gap-10 lg:grid-cols-12">
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
         <div class="lg:col-span-7">
           <Eyebrow class="mb-6 text-signal-ink">What We Build</Eyebrow>
-          <SplitText text="Building for the|demands of today.|Preparing for|what comes next." accent={['next.']} class="font-editorial text-title" />
+          <SplitText text="Sectors We Serve" accent={['Serve']} class="font-editorial text-display" />
         </div>
-        <div class="space-y-5 leading-relaxed text-ink/70 md:text-lg lg:col-span-4 lg:col-start-9" data-reveal>
-          {whatWeBuild.intro.map((p, i) => <p class:list={[i === 0 && 'font-semibold text-ink']}>{p}</p>)}
-        </div>
+        <p class="leading-relaxed text-ink/70 md:text-lg lg:col-span-4 lg:col-start-9" data-reveal>{whatWeBuild.intro[0]}</p>
       </div>
 
-      <ul class="mt-16 grid gap-x-5 gap-y-10 sm:grid-cols-2 md:mt-20 lg:grid-cols-5">
+      <ul class="mt-14 grid gap-x-6 gap-y-10 sm:grid-cols-2 md:mt-20 lg:grid-cols-4">
         {
           markets.map((m, i) => (
-            <li data-reveal style={`--d:${i}`} class:list={[i % 2 === 1 && 'lg:mt-16']}>
-              <a href={u(`/markets#${m.slug}`)} class="group block">
-                <Media src={marketPhotos[m.slug]} alt={m.title} class="aspect-[4/3] lg:aspect-[3/4]" imgClass="zoom-in" sizes="(min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw" />
-                <div class="flex items-center justify-between gap-3 border-b border-fog py-5">
-                  <h3 class="font-editorial text-base tracking-normal text-ink">{m.title}</h3>
-                  <Icon name="arrow" class="size-4 shrink-0 text-steel transition-transform group-hover:translate-x-1" />
+            <li class:list={[i === 0 && 'sm:col-span-2 lg:row-span-2']} data-reveal style={`--d:${i}`}>
+              <a href={u(`/sectors#${m.slug}`)} class="group block">
+                <Media src={marketPhotos[m.slug]} alt={m.title} class:list={['aspect-[4/3]', i === 0 && 'lg:aspect-[5/4]']} imgClass="zoom-in" sizes={i === 0 ? '(min-width: 1024px) 50vw, 100vw' : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'} />
+                <div class="border-b border-fog py-5">
+                  <p class="flex items-center justify-between gap-3">
+                    <span class:list={['font-editorial tracking-normal text-ink', i === 0 ? 'text-xl' : 'text-base']}>{m.title}</span>
+                    <Icon name="arrow" class="size-4 shrink-0 text-steel transition-transform group-hover:translate-x-1" />
+                  </p>
+                  {i === 0 && <p class="mt-2 max-w-xl text-ink/70">{m.summary}</p>}
                 </div>
               </a>
             </li>
@@ -166,45 +134,70 @@ const safetyList = Object.values(safetyTopics);
     </div>
   </section>
 
-  <!-- 8 · STEEL BLUE — Our Capabilities: titular gigante centrado y lista -->
-  <section id="what-we-do" class="on-steel scroll-mt-(--header-h) py-24 md:py-36">
+  <!-- 4 · NAVY — Safety First: lo más importante de la compañía (va antes de la historia y los proyectos) -->
+  <section id="safety" class="on-dark relative overflow-hidden bg-ink py-24 text-bone md:py-32">
     <div class="container-x">
-      <p class="eyebrow text-ink" data-reveal>What We Do</p>
-      <SplitText text="Our Capabilities" accent={['Capabilities']} class="mt-6 font-editorial text-mega" data-drift="left" />
-
-      <ul class="mt-16 border-t border-ink/20 md:mt-24">
+      <div class="grid gap-12 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <p class="eyebrow text-bone/70" data-reveal>Safety first</p>
+          <SplitText text="Nothing comes|before safety." accent={['safety.']} class="mt-6 font-editorial text-display" />
+        </div>
+        <div class="space-y-4 text-bone/85 md:text-lg lg:col-span-5" data-reveal>
+          {safety.intro.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+      <div class="mt-14 md:mt-20" data-reveal="mask">
+        <Media src={photos.interiorFitout} alt="Site team in safety equipment inside a building under construction" class="aspect-[4/3] md:aspect-[21/9]" imgClass="zoom-in" sizes="100vw" />
+      </div>
+      <ul class="mt-px grid gap-px overflow-hidden bg-bone/10 md:grid-cols-2 lg:grid-cols-4">
         {
-          capabilities.map((s, i) => (
-            <li data-reveal style={`--d:${i % 3}`}>
-              <a href={u(`/services#${s.slug}`)} class="group grid gap-3 border-b border-ink/20 py-7 transition-colors hover:bg-bone/10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-10 md:px-4 md:py-9">
-                <span class="block self-center font-editorial text-[clamp(1.15rem,2vw,1.7rem)] leading-tight transition-transform duration-500 ease-(--ease-expo) group-hover:translate-x-2">{s.title}</span>
-                <span class="self-center text-ink/80 md:text-lg">{s.text}</span>
-              </a>
+          safetyList.map((t, i) => (
+            <li class="bg-ink-2 p-8" data-reveal style={`--d:${i % 4}`}>
+              <h3 class="font-editorial text-base tracking-normal text-bone">{t.title}</h3>
+              <p class="mt-3 text-sm text-bone/75">{t.text}</p>
             </li>
           ))
         }
+        <li class="flex flex-col justify-between gap-8 bg-sky p-8 text-ink">
+          <p class="font-editorial text-2xl">No project objective takes precedence over safety.</p>
+          <a href={u('/health-safety')} class="inline-flex items-center gap-2 font-semibold uppercase tracking-wide text-ink"><span class="link-u">Our safety program</span><Icon name="arrow" /></a>
+        </li>
       </ul>
-      <div class="mt-12" data-reveal><Button href={u('/services')} variant="dark">All services</Button></div>
     </div>
   </section>
 
-  <!-- 9 · EDIFICIO — Where We Build: texto a la izquierda sobre torres -->
-  <section id="where-we-build" class="on-dark relative overflow-hidden bg-ink pt-28 pb-36 text-bone md:py-40">
-    <Media src={photos.officeTowers} alt="" class="absolute inset-0" imgClass="parallax" sizes="100vw" />
-    <div class="absolute inset-0 bg-ink/90 md:bg-transparent md:bg-gradient-to-r md:from-ink/95 md:via-ink/85 md:to-ink/40"></div>
-    <div class="container-x relative">
-      <div class="max-w-2xl">
-        <SplitText text="Where|We Build" accent={['Build']} class="font-editorial text-display" />
-        <div class="mt-8 space-y-5 leading-relaxed text-bone/90 md:text-lg" data-reveal style="--d:2">
-          {whereWeBuild.paragraphs.map((p) => <p>{p}</p>)}
+  <!-- 5 · BLANCO — Built on experience + Our Foundation -->
+  <section id="experience" class="scroll-mt-(--header-h) bg-bone py-24 md:py-32">
+    <div class="container-x grid gap-12 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <div class="lg:sticky lg:top-[calc(var(--header-h)+2.5rem)]">
+          <p class="eyebrow text-signal-ink" data-reveal>Our Foundation</p>
+          <SplitText text="Built on|experience." accent={['experience.']} class="mt-5 font-editorial text-title" />
+          <div class="mt-8 space-y-5 leading-relaxed text-ink/70" data-reveal>
+            <p>{story.paragraphs[0]}</p>
+          </div>
+          <div class="mt-8" data-reveal><Button href={u('/about')} variant="ghost">About Grascan Build</Button></div>
         </div>
-        <p class="mt-8 border-l-2 border-steel pl-6 font-semiwide text-xl text-bone" data-reveal style="--d:3">{whereWeBuild.closing}</p>
       </div>
+      <ol class="border-b border-fog lg:col-span-7 lg:col-start-6">
+        {
+          foundation.map((f, i) => (
+            <li class="grid grid-cols-[3rem_1fr] gap-x-5 border-t border-fog py-8 md:grid-cols-[4rem_12rem_1fr] md:gap-x-8" data-reveal style={`--d:${i}`}>
+              <p class="font-wide text-2xl leading-none text-steel">{f.n}</p>
+              <h3 class="font-semiwide text-xl uppercase leading-tight text-ink">{f.title}</h3>
+              <div class="col-start-2 mt-3 md:col-start-3 md:mt-0">
+                <p class="text-ink">{f.lead}</p>
+                {f.detail && <p class="mt-2 text-sm leading-relaxed text-mute">{f.detail}</p>}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </section>
 
-  <!-- 10 · BLANCO — Featured Projects: titular gigante a la izquierda. Sin proyectos: collage de altura fija en escritorio -->
-  <section id="projects" class="scroll-mt-(--header-h) bg-bone py-24 md:py-36">
+  <!-- 6 · AZUL CLARO — Featured Projects. Sin proyectos: collage de altura fija en escritorio -->
+  <section id="projects" class="on-steel scroll-mt-(--header-h) py-24 md:py-32">
     <div class="container-x">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
         <div class="lg:col-span-8">
@@ -241,37 +234,7 @@ const safetyList = Object.values(safetyTopics);
     </div>
   </section>
 
-  <!-- 11 · STEEL BLUE — Safety & Quality: centrado, foto panorámica, temas en rejilla -->
-  <section id="safety" class="on-steel py-24 md:py-36">
-    <div class="container-x">
-      <p class="eyebrow text-ink" data-reveal>Safety & quality</p>
-      <SplitText text="Safety is|how we build." accent={['build.']} class="mt-6 font-editorial text-display" />
-      <div class="mt-10 max-w-3xl space-y-4 text-ink/85 md:text-lg" data-reveal>
-        {safety.intro.map((p) => <p>{p}</p>)}
-      </div>
-      <div class="mt-14 md:mt-20" data-reveal="mask">
-        <Media src={photos.interiorFitout} alt="Site team in safety equipment inside a building under construction" class="aspect-[4/3] md:aspect-[21/9]" imgClass="zoom-in" sizes="100vw" />
-      </div>
-
-      <ul class="mt-px grid gap-px overflow-hidden bg-ink/15 md:grid-cols-2 lg:grid-cols-4">
-        {
-          safetyList.map((t, i) => (
-            <li class="bg-sky p-8" data-reveal style={`--d:${i % 4}`}>
-              <h3 class="font-editorial text-base tracking-normal">{t.title}</h3>
-              {'lead' in t && <p class="mt-4 font-semibold text-ink">{t.lead}</p>}
-              <p class="mt-3 text-sm text-ink/80">{t.text}</p>
-            </li>
-          ))
-        }
-        <li class="on-dark flex flex-col justify-between gap-8 bg-ink p-8">
-          <p class="font-editorial text-2xl text-bone">{safety.closing}</p>
-          <a href={u('/health-safety')} class="inline-flex items-center gap-2 font-semibold uppercase tracking-wide text-bone"><span class="link-u">Health & Safety</span><Icon name="arrow" /></a>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 12 · BLANCO — News & Insights: titular a la derecha, texto a la izquierda -->
+  <!-- 7 · BLANCO — News & Insights: titular a la derecha, texto a la izquierda -->
   <section id="news" class="bg-bone py-24 md:py-36">
     <div class="container-x">
       <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
@@ -310,7 +273,7 @@ const safetyList = Object.values(safetyTopics);
     </div>
   </section>
 
-  <!-- 13 · EDIFICIO — Contact: titular gigante centrado sobre edificio y tarjetas de contacto -->
+  <!-- 8 · EDIFICIO — Contact: titular gigante centrado sobre edificio y tarjetas de contacto -->
   <section id="contact" class="relative overflow-hidden bg-ink py-24 md:py-36">
     <Media src={photos.twinTowers} alt="" class="absolute inset-0" imgClass="parallax" sizes="100vw" />
     <div class="absolute inset-0 bg-ink/90"></div>

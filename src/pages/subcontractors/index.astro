@@ -1,0 +1,137 @@
+---
+/**
+ * SUBCONTRACTORS — Partner with Grascan Build. Correcciones del cliente (dic. 2026):
+ *  - Estructura de Matheson "Subcontractor Partners": doing business with us · bidding opportunities · safety · talk to us.
+ *  - Kenaidan: "Become a partner" (3 pasos) y "Current opportunities" → Tender Opportunities (editable desde /admin).
+ *  - Buttcon: enlace para ser Supplier / Trade Partner y enviar el CCDC 11 (llega a estimating).
+ *  - DEI for tenders, Buy Ontario y experiencia en estaciones / civil relacionada.
+ * Textos en src/data/subcontractors.ts; alcances de estaciones en src/data/sections.ts (stationExperience).
+ */
+import { u } from '@/lib/url';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import DocPage from '@/components/DocPage.astro';
+import DocSection from '@/components/DocSection.astro';
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import TenderList from '@/components/TenderList.astro';
+import { site } from '@/site.config';
+import { partner, dei, buyOntario, tenderExperience, becomePartner, tendersCopy } from '@/data/subcontractors';
+import { stationExperience } from '@/data/sections';
+import { photos } from '@/data/photos';
+
+const toc = [
+  { id: 'overview', label: 'Doing Business With Us' },
+  { id: 'how', label: 'Becoming a Trade Partner', n: '01' },
+  { id: 'tenders', label: 'Tender Opportunities', n: '02' },
+  { id: 'prequalify', label: 'Become a Supplier (CCDC 11)', n: '03' },
+  { id: 'experience', label: 'Station & Civil Experience', n: '04' },
+  { id: 'dei', label: 'Diversity, Equity & Inclusion', n: '05' },
+  { id: 'buy-ontario', label: 'Buy Ontario', n: '06' },
+  { id: 'safety', label: 'Subcontractor Safety', n: '07' },
+  { id: 'contact', label: 'Talk to Us' },
+];
+const estimating = site.estimatingEmail || site.email;
+const contactHref = (href: string) => (href === 'estimating' ? (estimating ? `mailto:${estimating}` : u('/contact?topic=subcontractors#form')) : u(href));
+---
+
+<Base darkHero title="Subcontractors" description={partner.lead}>
+  <PageHero image={photos.concreteStructure} eyebrow={partner.eyebrow} title="Partner with|Grascan Build" accent={['Build']} lead={partner.lead}>
+    <div class="mt-10 flex flex-wrap gap-3" data-reveal style="--d:5">
+      <Button href={u('/subcontractors/tender-opportunities')}>Tender opportunities</Button>
+      <Button href={u('/subcontractors/become-a-partner')} variant="ghost-light">Become a supplier / trade partner</Button>
+    </div>
+  </PageHero>
+
+  <DocPage toc={toc} label="Subcontractors">
+    <DocSection id="overview" kicker="Subcontractors & Suppliers" title="Doing Business With Grascan Build" paragraphs={partner.intro} />
+
+    <DocSection id="how" n="01" kicker="How it works" title="Becoming a Trade Partner">
+      <ol class="mt-10 grid gap-px overflow-hidden border border-fog bg-fog md:grid-cols-3">
+        {
+          partner.steps.map((s, i) => (
+            <li class="bg-bone p-6 md:p-7" data-reveal style={`--d:${i}`}>
+              <p class="font-wide text-2xl text-steel">{s.n}</p>
+              <h3 class="mt-4 font-editorial text-base tracking-normal">{s.title}</h3>
+              <p class="mt-3 text-sm leading-relaxed text-ink/75">{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="mt-10" data-reveal><Button href={u('/subcontractors/become-a-partner')}>Start prequalification</Button></div>
+    </DocSection>
+
+    <DocSection id="tenders" n="02" kicker="Tendering" title="Tender Opportunities" paragraphs={[tendersCopy.lead]}>
+      <div class="mt-10" data-reveal><TenderList limit={3} showClosed={false} /></div>
+      <p class="mt-8" data-reveal>
+        <a href={u('/subcontractors/tender-opportunities')} class="inline-flex items-center gap-2 font-semibold uppercase tracking-wide text-ink"><span class="link-u">All tender opportunities</span><Icon name="arrow" /></a>
+      </p>
+    </DocSection>
+
+    <DocSection id="prequalify" n="03" kicker="Prequalification" title={becomePartner.title} paragraphs={[becomePartner.lead, becomePartner.ccdc.text]}>
+      <div class="mt-10 flex flex-wrap gap-3" data-reveal>
+        <Button href={u('/subcontractors/become-a-partner')}>Submit your CCDC 11</Button>
+      </div>
+    </DocSection>
+
+    <DocSection id="experience" n="04" kicker="Related experience" title={tenderExperience.title} paragraphs={[tenderExperience.text, stationExperience.intro]}>
+      <ul class="mt-10 grid gap-px overflow-hidden border border-fog bg-fog sm:grid-cols-2">
+        {
+          stationExperience.scopes.map((sc, i) => (
+            <li class="bg-bone p-5" data-reveal style={`--d:${i % 2}`}>
+              <p class="font-semibold text-ink">{sc.title}</p>
+              <p class="mt-1.5 text-sm text-ink/70">{sc.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-8" data-reveal>
+        <a href={u('/sectors#transit')} class="inline-flex items-center gap-2 font-semibold uppercase tracking-wide text-ink"><span class="link-u">Transit & Stations</span><Icon name="arrow" /></a>
+      </p>
+    </DocSection>
+
+    <DocSection id="dei" n="05" kicker="DEI for tenders" title={dei.title} subtitle={dei.subtitle} paragraphs={dei.paragraphs}>
+      <ul class="mt-10 grid gap-px overflow-hidden border border-fog bg-fog sm:grid-cols-2">
+        {
+          dei.commitments.map((c, i) => (
+            <li class="bg-bone p-6" data-reveal style={`--d:${i % 2}`}>
+              <h3 class="font-editorial text-base tracking-normal">{c.title}</h3>
+              <p class="mt-3 text-sm leading-relaxed text-ink/75">{c.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </DocSection>
+
+    <DocSection id="buy-ontario" n="06" kicker="Local supply" title={buyOntario.title} subtitle={buyOntario.subtitle} paragraphs={buyOntario.paragraphs} />
+
+    <DocSection id="safety" n="07" kicker="Health & Safety" title={partner.safety.title} paragraphs={[partner.safety.text]}>
+      <ul class="mt-8 grid border-t border-fog sm:grid-cols-2 sm:gap-x-8" data-reveal>
+        {
+          partner.safety.items.map((c) => (
+            <li class="flex items-center gap-3 border-b border-fog py-3.5 text-ink">
+              <span class="size-1.5 shrink-0 bg-steel" aria-hidden="true"></span>
+              {c}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-8" data-reveal>
+        <a href={u('/health-safety#subcontractors')} class="inline-flex items-center gap-2 font-semibold uppercase tracking-wide text-ink"><span class="link-u">Subcontractor safety</span><Icon name="arrow" /></a>
+      </p>
+    </DocSection>
+
+    <DocSection id="contact" kicker="Talk to us" title="Come and Build With Us">
+      <dl class="mt-10 border-t border-fog" data-reveal>
+        {
+          partner.contacts.map((c) => (
+            <div class="grid gap-1 border-b border-fog py-5 sm:grid-cols-[16rem_1fr] sm:gap-6">
+              <dt class="font-semibold text-ink">{c.label}</dt>
+              <dd><a href={contactHref(c.href)} class="inline-flex items-center gap-2 text-ink/80 hover:text-ink"><span class="link-u">{c.href === 'estimating' && estimating ? estimating : c.text}</span><Icon name="arrow" class="size-3.5" /></a></dd>
+            </div>
+          ))
+        }
+      </dl>
+    </DocSection>
+  </DocPage>
+</Base>

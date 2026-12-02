@@ -1,10 +1,9 @@
 ---
 /**
- * HEALTH & SAFETY (documento): Safety Is Fundamental to How We Build · Our Approach to Safety
- * (1 COR / ISO 45001 · 2 Safety & Emergency Preparedness · 3 Employee Safety Portal ·
- * 4 Subcontractor Safety · 5 Construction Site Safety · 6 Environmental & Hazard Management ·
- * 7 Grascan Build Policies & Resources) · A Commitment Shared by Everyone.
- * Formato documento (DocPage). Textos en src/data/sections.ts.
+ * SAFETY (Health & Safety). El cliente pidió atención especial: "safety es lo más importante de la compañía"
+ * (referencia Matheson /safety). Orden: hero · franja Safety First (lema, principio y 4 pilares) · documento
+ * (Safety Is Fundamental · Our Approach to Safety 1–7 · Standards · A Commitment Shared by Everyone) ·
+ * Report a Near Miss / Positive Recognition (formulario). Textos en src/data/sections.ts.
  */
 import { u } from '@/lib/url';
 import Base from '@/layouts/Base.astro';
@@ -12,22 +11,58 @@ import PageHero from '@/components/PageHero.astro';
 import DocPage from '@/components/DocPage.astro';
 import DocSection from '@/components/DocSection.astro';
 import Button from '@/components/Button.astro';
+import SplitText from '@/components/SplitText.astro';
+import { site } from '@/site.config';
 import { healthSafety as hs } from '@/data/sections';
 import { photos } from '@/data/photos';
 
 const n = (i: number) => String(i + 1).padStart(2, '0');
 const toc = [
-  { id: 'overview', label: 'Overview' },
+  { id: 'overview', label: 'Safety Is Fundamental' },
   ...hs.sections.map((s, i) => ({ id: s.id, label: s.title, n: n(i) })),
+  { id: 'standards', label: 'Standards We Build To' },
   { id: 'shared', label: 'A Commitment Shared by Everyone' },
+  { id: 'report', label: 'Report a Near Miss' },
 ];
 ---
 
-<Base darkHero title="Health & Safety" description={hs.intro[0]}>
-  <PageHero image={photos.facadeCrew} eyebrow="Health & Safety" title="Safety Is Fundamental|to How We Build." accent={['Build.']} lead={hs.intro[0]} />
+<Base darkHero title="Safety" description={hs.intro[0]}>
+  <PageHero image={photos.facadeCrew} eyebrow="Health & Safety" title="Safety First.|Always." accent={['Always.']} lead={hs.intro[0]}>
+    <div class="mt-10 flex flex-wrap gap-3" data-reveal style="--d:5">
+      <Button href="#report">Report a near miss</Button>
+      <Button href={u('/subcontractors#safety')} variant="ghost-light">Subcontractor safety</Button>
+    </div>
+  </PageHero>
 
-  <DocPage toc={toc} label="Health & Safety">
-    <DocSection id="overview" kicker="Overview" title="Safety Is Fundamental to How We Build." paragraphs={hs.intro.slice(1)} closing={hs.principle} image={photos.trackCrew} imageAlt="Crew in high-visibility safety equipment working on site at night">
+  <!-- Franja Safety First: lema, principio y pilares (lo primero que se ve tras el hero) -->
+  <section class="on-dark bg-ink-2 py-20 text-bone md:py-28">
+    <div class="container-x">
+      <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <p class="eyebrow text-bone/70" data-reveal>Our first priority</p>
+          <SplitText text={hs.pledge.title.replaceAll('. ', '.|')} accent={['Person.']} class="mt-6 font-editorial text-title" />
+        </div>
+        <ul class="space-y-1 font-semiwide text-xl text-bone md:text-2xl lg:col-span-4 lg:col-start-9" data-reveal>
+          {hs.pledge.motto.map((m) => <li>{m}</li>)}
+        </ul>
+      </div>
+      <p class="mt-12 max-w-4xl border-l-2 border-sky pl-6 font-semiwide text-[clamp(1.25rem,2.2vw,1.8rem)] leading-snug text-bone" data-reveal>{hs.principle}</p>
+      <ol class="mt-14 grid gap-px overflow-hidden bg-bone/10 md:grid-cols-2 lg:grid-cols-4">
+        {
+          hs.pledge.pillars.map((p, i) => (
+            <li class="bg-ink p-7" data-reveal style={`--d:${i}`}>
+              <p class="font-wide text-2xl text-sky">{n(i)}</p>
+              <h3 class="mt-4 font-editorial text-base tracking-normal text-bone">{p.title}</h3>
+              <p class="mt-3 text-sm text-bone/75">{p.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <DocPage toc={toc} label="Safety">
+    <DocSection id="overview" kicker="Overview" title="Safety Is Fundamental to How We Build." paragraphs={hs.intro.slice(1)} image={photos.trackCrew} imageAlt="Crew in high-visibility safety equipment working on site at night">
       <ol class="mt-12 grid gap-px overflow-hidden border border-fog bg-fog sm:grid-cols-2" data-reveal>
         {
           hs.sections.map((s, i) => (
@@ -44,8 +79,44 @@ const toc = [
 
     {hs.sections.map((s, i) => <DocSection id={s.id} n={n(i)} kicker="Our Approach to Safety" title={s.title} subtitle={s.subtitle} paragraphs={s.paragraphs} />)}
 
-    <DocSection id="shared" kicker="Health & Safety" title="A Commitment Shared by Everyone" paragraphs={hs.shared.paragraphs} closing={hs.shared.closing}>
-      <div class="mt-10" data-reveal><Button href={u('/contact?topic=safety#form')}>Contact our team</Button></div>
+    <DocSection id="standards" kicker="Standards" title="Standards We Build To" paragraphs={['Our health and safety practices are built around Ontario’s regulatory requirements and recognized management-system frameworks. Where formal certifications apply, their scope and status are communicated clearly and accurately.']}>
+      <ul class="mt-10 grid gap-px overflow-hidden border border-fog bg-fog sm:grid-cols-2">
+        {
+          hs.standards.map((s, i) => (
+            <li class="bg-bone p-6" data-reveal style={`--d:${i % 2}`}>
+              <h3 class="font-editorial text-base tracking-normal">{s.title}</h3>
+              <p class="mt-2 text-sm text-ink/70">{s.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </DocSection>
+
+    <DocSection id="shared" kicker="Health & Safety" title="A Commitment Shared by Everyone" paragraphs={hs.shared.paragraphs} closing={hs.shared.closing} />
+
+    <DocSection id="report" kicker="Near Miss & Positive Recognition" title={hs.report.title} paragraphs={[hs.report.text]}>
+      <form name="near-miss" method="POST" action={site.formEndpoint || u('/thanks')} data-netlify="true" netlify-honeypot="bot-field" class="mt-10 border-t-2 border-steel bg-concrete p-6 md:p-8" data-reveal>
+        <input type="hidden" name="form-name" value="near-miss" />
+        <p hidden><label>Don't fill this out: <input name="bot-field" /></label></p>
+        <fieldset>
+          <legend class="field-label">Type of report *</legend>
+          <div class="mt-3 flex flex-wrap gap-x-8 gap-y-3">
+            {['Near miss', 'Hazard', 'Positive recognition'].map((t, i) => <label class="flex items-center gap-3 text-ink"><input type="radio" name="report-type" value={t} required checked={i === 0} class="size-4 accent-(--color-steel)" />{t}</label>)}
+          </div>
+        </fieldset>
+        <div class="mt-8 grid gap-8 md:grid-cols-2">
+          <div class="field"><label class="field-label" for="r-site">Project / site *</label><input class="input bg-bone" id="r-site" name="site" required /></div>
+          <div class="field"><label class="field-label" for="r-date">Date</label><input class="input bg-bone" id="r-date" name="date" type="date" /></div>
+          <div class="field md:col-span-2"><label class="field-label" for="r-what">What happened or what did you see? *</label><textarea class="input bg-bone" id="r-what" name="description" rows="4" required></textarea></div>
+          <div class="field md:col-span-2"><label class="field-label" for="r-action">Action taken or suggested</label><textarea class="input bg-bone" id="r-action" name="action" rows="3"></textarea></div>
+          <div class="field"><label class="field-label" for="r-name">Your name <span class="font-normal text-mute">(optional)</span></label><input class="input bg-bone" id="r-name" name="name" autocomplete="name" /></div>
+          <div class="field"><label class="field-label" for="r-company">Company <span class="font-normal text-mute">(optional)</span></label><input class="input bg-bone" id="r-company" name="company" autocomplete="organization" /></div>
+        </div>
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-6">
+          <p class="max-w-sm text-sm text-mute">In an emergency, call 911 first and follow your site emergency procedures.</p>
+          <button type="submit" class="btn btn-primary">Send report</button>
+        </div>
+      </form>
     </DocSection>
   </DocPage>
 </Base>

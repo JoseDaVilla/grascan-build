@@ -1,0 +1,64 @@
+---
+/**
+ * OUR COMMITMENT (pedido del cliente, referencia Matheson "Our Commitment"): índice de tarjetas
+ * (Safety · Diversity, Equity & Inclusion · Buy Ontario · Community · Ethics & Integrity ·
+ * Environment & Sustainability · Accessibility) y una sección por compromiso. Textos en src/data/subcontractors.ts.
+ */
+import { u } from '@/lib/url';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import DocPage from '@/components/DocPage.astro';
+import DocSection from '@/components/DocSection.astro';
+import Icon from '@/components/Icon.astro';
+import { commitmentPage as cp, dei } from '@/data/subcontractors';
+import { photos } from '@/data/photos';
+
+const n = (i: number) => String(i + 1).padStart(2, '0');
+const toc = [{ id: 'overview', label: 'Overview' }, ...cp.sections.map((s, i) => ({ id: s.id, label: s.title, n: n(i) }))];
+---
+
+<Base darkHero title="Our Commitment" description={cp.lead}>
+  <PageHero image={photos.plazaStairs} eyebrow="About" title="Our|Commitment" accent={['Commitment']} lead={cp.lead} />
+
+  <DocPage toc={toc} label="Our Commitment">
+    <DocSection id="overview" kicker="Overview" title="Builders of Relationships">
+      <ul class="mt-10 grid gap-px overflow-hidden border border-fog bg-fog sm:grid-cols-2" data-reveal>
+        {
+          cp.sections.map((s, i) => (
+            <li class:list={[i === 0 && 'sm:col-span-2']}>
+              <a href={`#${s.id}`} class:list={['group flex h-full flex-col gap-2 p-6 transition-colors', i === 0 ? 'on-dark bg-ink text-bone hover:bg-ink-2' : 'bg-bone hover:bg-concrete']}>
+                <span class="flex items-center justify-between gap-3">
+                  <span class="font-editorial text-base tracking-normal"><span class="mr-2 text-signal-ink">{n(i)}</span>{s.title}</span>
+                  <Icon name="arrow" class="size-4 shrink-0 text-steel transition-transform group-hover:translate-x-1" />
+                </span>
+                <span class:list={['text-sm', i === 0 ? 'text-bone/75' : 'text-ink/70']}>{s.teaser}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </DocSection>
+
+    {
+      cp.sections.map((s, i) => (
+        <DocSection id={s.id} n={n(i)} kicker="Our Commitment" title={s.title} subtitle={s.teaser} paragraphs={s.paragraphs}>
+          {s.id === 'dei' && (
+            <ul class="mt-10 grid gap-px overflow-hidden border border-fog bg-fog sm:grid-cols-2">
+              {dei.commitments.map((c, k) => (
+                <li class="bg-bone p-6" data-reveal style={`--d:${k % 2}`}>
+                  <h3 class="font-editorial text-base tracking-normal">{c.title}</h3>
+                  <p class="mt-3 text-sm leading-relaxed text-ink/75">{c.text}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          {s.href && (
+            <p class="mt-10" data-reveal>
+              <a href={u(s.href)} class="inline-flex items-center gap-2 font-semibold uppercase tracking-wide text-ink"><span class="link-u">{s.cta}</span><Icon name="arrow" /></a>
+            </p>
+          )}
+        </DocSection>
+      ))
+    }
+  </DocPage>
+</Base>

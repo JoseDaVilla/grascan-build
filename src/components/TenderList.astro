@@ -1,0 +1,90 @@
+---
+/**
+ * Lista de Tender Opportunities (colección `tenders`, editable desde /admin).
+ * Tarjetas apiladas: en escritorio cada tender es una fila con proyecto, paquetes, cierre y contacto.
+ * Estado: si la fecha de cierre ya pasó (al compilar o al abrir la página) se muestra como "Closed".
+ */
+import { getCollection } from 'astro:content';
+import { u } from '@/lib/url';
+import { site } from '@/site.config';
+import Icon from './Icon.astro';
+import { tendersCopy } from '@/data/subcontractors';
+
+interface Props { limit?: number; showClosed?: boolean }
+const { limit, showClosed = true } = Astro.props;
+
+const now = Date.now();
+const all = (await getCollection('tenders'))
+  .map((t) => ({ ...t.data, id: t.id, notes: t.body?.trim() ?? '', open: t.data.status === 'Open' && t.data.closing.valueOf() > now }))
+  .sort((a, b) => Number(b.open) - Number(a.open) || a.closing.valueOf() - b.closing.valueOf());
+const list = (showClosed ? all : all.filter((t) => t.open)).slice(0, limit);
+
+const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', dateStyle: 'long', timeStyle: 'short' });
+const estimating = site.estimatingEmail || site.email;
+const contactHref = (t: (typeof list)[number]) =>
+  t.email ? `mailto:${t.email}?subject=${encodeURIComponent('Tender: ' + t.title)}` : estimating ? `mailto:${estimating}?subject=${encodeURIComponent('Tender: ' + t.title)}` : u('/contact?topic=subcontractors#form');
+---
+
+{
+  list.length > 0 ? (
+    <ul class="border-t border-fog">
+      {list.map((t) => (
+        <li class="tender grid gap-6 border-b border-fog py-8 lg:grid-cols-12 lg:gap-8" data-closing={t.closing.toISOString()} data-open={String(t.open)}>
+          <div class="lg:col-span-5">
+            <p class="flex flex-wrap items-center gap-2">
+              <span class:list={['tender-status px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em]', t.open ? 'bg-steel text-bone' : 'bg-fog text-ink/70']}>{t.open ? 'Open for bid' : t.status === 'Awarded' ? 'Awarded' : 'Closed'}</span>
+              {t.sector && <span class="border border-fog px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-mute">{t.sector}</span>}
+              {t.example && <span class="border border-dashed border-steel px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-signal-ink">Example</span>}
+            </p>
+            <h3 class="mt-4 font-editorial text-lg tracking-normal text-ink">{t.title}</h3>
+            <p class="mt-1 text-ink/70">{t.location}{t.owner && ` · ${t.owner}`}</p>
+            {t.notes && <p class="mt-3 text-sm text-mute">{t.notes}</p>}
+          </div>
+          <div class="lg:col-span-4">
+            {t.packages.length > 0 && (
+              <>
+                <p class="eyebrow text-signal-ink">Packages</p>
+                <ul class="mt-3 flex flex-wrap gap-1.5">
+                  {t.packages.map((p) => <li class="bg-concrete px-2.5 py-1 text-sm text-ink/80">{p}</li>)}
+                </ul>
+              </>
+            )}
+            {t.requirements.length > 0 && (
+              <ul class="mt-4 space-y-1 text-sm text-ink/75">
+                {t.requirements.map((r) => <li class="flex gap-2"><span class="mt-2 size-1.5 shrink-0 bg-steel" aria-hidden="true"></span>{r}</li>)}
+              </ul>
+            )}
+          </div>
+          <div class="text-sm lg:col-span-3">
+            <p class="eyebrow text-signal-ink">Closing</p>
+            <p class="mt-2 font-semibold text-ink"><time datetime={t.closing.toISOString()}>{fmt.format(t.closing)}</time></p>
+            {t.siteMeeting && <p class="mt-2 text-ink/70">{t.siteMeeting}</p>}
+            {(t.estimator || t.phone) && <p class="mt-3 text-ink/70">{t.estimator}{t.phone && <><br /><a class="link-u" href={`tel:${t.phone.replace(/[^+\d]/g, '')}`}>{t.phone}</a></>}</p>}
+            <div class="mt-4 flex flex-col items-start gap-2">
+              {t.documents && <a href={t.documents} target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-semibold uppercase tracking-wide text-ink"><span class="link-u">Tender documents</span><Icon name="arrow" class="size-3.5" /></a>}
+              <a href={contactHref(t)} class="tender-contact inline-flex items-center gap-2 font-semibold uppercase tracking-wide text-ink"><span class="link-u">Contact estimating</span><Icon name="arrow" class="size-3.5" /></a>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div class="border border-dashed border-ink/25 bg-concrete p-8">
+      <p class="eyebrow text-mute">No open tenders right now</p>
+      <p class="mt-4 text-ink/75">{tendersCopy.empty}</p>
+    </div>
+  )
+}
+
+<script>
+  // El sitio es estático: al abrir la página, los tenders cuya fecha de cierre ya pasó se marcan como cerrados
+  document.querySelectorAll<HTMLElement>('.tender[data-open="true"]').forEach((el) => {
+    if (new Date(el.dataset.closing!).valueOf() > Date.now()) return;
+    const badge = el.querySelector<HTMLElement>('.tender-status');
+    if (badge) {
+      badge.textContent = 'Closed';
+      badge.className = 'tender-status bg-fog px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-ink/70';
+    }
+    el.dataset.open = 'false';
+  });
+</script>

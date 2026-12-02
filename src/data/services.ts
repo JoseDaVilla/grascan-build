@@ -70,19 +70,23 @@ export const whatWeBuild = {
   intro: [
     'Grascan Build provides construction services for institutional, commercial, industrial, transit and multi-unit residential projects across the Greater Toronto Area and surrounding areas.',
     'We work with owners, consultants, developers and project partners to deliver projects through general contracting, construction management, design-build and alternative project delivery. Our involvement can begin during pre-construction, helping establish project requirements, delivery strategies, budgets, schedules and construction planning before work begins on site.',
-    'Our project experience and strategic focus are aligned with sectors where construction quality, coordination and project execution are critical. This includes transit and transportation infrastructure, institutional facilities, commercial developments, industrial projects, multi-unit residential construction and major renovation work.',
+    'Our project experience and strategic focus are aligned with sectors where construction quality, coordination and project execution are critical. This includes transit stations and transportation infrastructure, institutional facilities, commercial developments, industrial projects, multi-unit residential construction and major renovation work.',
   ],
 };
 
-export interface Market { slug: string; title: string; icon: ServiceIcon }
+export interface Market { slug: string; title: string; icon: ServiceIcon; /** Frase corta para tarjetas (Home "What We Build", Sectors). */ summary: string }
 
-/** Markets, en el orden del documento. */
+/**
+ * Sectors (antes "Markets"; término pedido por el cliente, referencia Matheson "Sectors we serve").
+ * Transit & Stations va primero: el cliente pidió que el sitio se enfoque en la construcción de estaciones.
+ * Si se cambia un título, cambiarlo también en `sectors` (src/site.config.ts).
+ */
 export const markets: Market[] = [
-  { slug: 'institutional', title: 'Institutional', icon: 'institutional' },
-  { slug: 'commercial', title: 'Commercial', icon: 'commercial' },
-  { slug: 'industrial', title: 'Industrial', icon: 'industrial' },
-  { slug: 'multi-unit-residential', title: 'Multi-Unit Residential', icon: 'residential' },
-  { slug: 'transit', title: 'Transit', icon: 'transit' },
+  { slug: 'transit', title: 'Transit & Stations', icon: 'transit', summary: 'Stations, entrances, operations and maintenance facilities, delivered alongside Grascan’s civil experience in active transportation corridors.' },
+  { slug: 'institutional', title: 'Institutional', icon: 'institutional', summary: 'Education, healthcare and public-service buildings built around the people who use them.' },
+  { slug: 'commercial', title: 'Commercial', icon: 'commercial', summary: 'Office, retail and mixed-use space delivered with clear control of scope, schedule and cost.' },
+  { slug: 'industrial', title: 'Industrial', icon: 'industrial', summary: 'Manufacturing, warehousing and logistics facilities built for how they will operate.' },
+  { slug: 'multi-unit-residential', title: 'Multi-Unit Residential', icon: 'residential', summary: 'Durable multi-residential buildings for growing communities across the GTA.' },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -167,11 +171,17 @@ export interface Service {
   list?: { title: string; items: string[] };
   closing?: string;
   icon: ServiceIcon;
+  /** true = modelo contractual de entrega (Delivery Model) con proyectos relacionados; false = servicio de apoyo (Pre-Construction). */
+  model: boolean;
+  /** Explicación de una frase (estilo Percon): se muestra en la Home ("What We Do") y en el resumen de Delivery Models. */
+  oneLiner: string;
 }
 
 export const services: Service[] = [
   {
     slug: 'general-contracting',
+    model: true,
+    oneLiner: 'The traditional stipulated-price model: the owner’s design is tendered and Grascan Build delivers it as the single point of accountability on site.',
     title: 'General Contracting',
     subtitle: 'Clear accountability. Disciplined project delivery.',
     icon: 'gc',
@@ -190,6 +200,8 @@ export const services: Service[] = [
   },
   {
     slug: 'construction-management',
+    model: true,
+    oneLiner: 'Grascan Build joins the owner’s team early and leads planning, procurement and trade coordination from design through completion.',
     title: 'Construction Management',
     subtitle: 'Experienced leadership. Coordinated delivery.',
     icon: 'cm',
@@ -208,6 +220,8 @@ export const services: Service[] = [
   },
   {
     slug: 'design-build',
+    model: true,
+    oneLiner: 'One contract, one team: design and construction delivered together with a single source of responsibility.',
     title: 'Design-Build',
     subtitle: 'One integrated approach from design through construction.',
     icon: 'designbuild',
@@ -225,6 +239,8 @@ export const services: Service[] = [
   },
   {
     slug: 'alternative-project-delivery',
+    model: true,
+    oneLiner: 'Collaborative models such as Progressive Design-Build and Integrated Project Delivery, shaped around the owner’s objectives and risk.',
     title: 'Alternative Project Delivery',
     subtitle: 'Delivery strategies designed around the project.',
     icon: 'apd',
@@ -262,6 +278,8 @@ export const services: Service[] = [
   },
   {
     slug: 'pre-construction-planning',
+    model: false,
+    oneLiner: 'Early construction input on budget, schedule and constructability before work begins on site, available with every delivery model.',
     title: 'Pre-Construction Planning',
     subtitle: 'Establishing the right foundation before construction begins.',
     icon: 'precon',

@@ -1,6 +1,7 @@
 ---
 /**
- * SERVICES (documento): introducción · General Contracting · Construction Management · Design-Build ·
+ * DELIVERY MODELS (antes "Services"; término pedido por el cliente, referencia Percon): cada modelo con una
+ * frase simple que lleva a sus proyectos relacionados (/projects?model=slug). Contenido del documento: introducción · General Contracting · Construction Management · Design-Build ·
  * Alternative Project Delivery (Progressive Design-Build · Integrated Project Delivery · Custom Alternative Approaches) ·
  * Pre-Construction Planning. Formato documento (DocPage): índice fijo y una sección por servicio.
  */
@@ -10,6 +11,7 @@ import PageHero from '@/components/PageHero.astro';
 import DocPage from '@/components/DocPage.astro';
 import DocSection from '@/components/DocSection.astro';
 import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
 import { services, servicesIntro, contactCopy } from '@/data/services';
 import { photos, servicePhotos } from '@/data/photos';
 
@@ -17,23 +19,24 @@ const n = (i: number) => String(i + 1).padStart(2, '0');
 const toc = [{ id: 'overview', label: 'Overview' }, ...services.map((s, i) => ({ id: s.slug, label: s.title, n: n(i) }))];
 ---
 
-<Base darkHero title="Services" description={servicesIntro.lead}>
-  <PageHero image={photos.facadeDusk} eyebrow="Services" title="Construction expertise|from planning|through completion" accent={['completion']} lead={servicesIntro.lead} />
+<Base darkHero title="Delivery Models" description={servicesIntro.lead}>
+  <PageHero image={photos.facadeDusk} eyebrow="Delivery Models" title="Construction expertise|from planning|through completion" accent={['completion']} lead={servicesIntro.lead} />
 
-  <DocPage toc={toc} label="Services">
-    <DocSection id="overview" kicker="Overview" title="Our Services" paragraphs={servicesIntro.paragraphs}>
-      <!-- Resumen: los cinco servicios de un vistazo -->
-      <ol class="mt-12 grid gap-px overflow-hidden border border-fog bg-fog sm:grid-cols-2" data-reveal>
+  <DocPage toc={toc} label="Delivery Models">
+    <DocSection id="overview" kicker="Overview" title="How We Deliver" paragraphs={servicesIntro.paragraphs}>
+      <!-- Resumen estilo Percon: una frase por modelo que lleva a sus proyectos relacionados -->
+      <ol class="mt-12 border-t border-fog" data-reveal>
         {
           services.map((s, i) => (
-            <li class="sm:[&:last-child:nth-child(odd)]:col-span-2">
-              <a href={`#${s.slug}`} class="group block h-full bg-bone p-6 transition-colors hover:bg-concrete">
-                <span>
-                  <span class="block text-xs font-semibold tracking-[0.2em] text-signal-ink">{n(i)}</span>
-                  <span class="mt-1 block font-editorial text-base tracking-normal text-ink">{s.title}</span>
-                  <span class="mt-1 block text-sm text-mute">{s.subtitle}</span>
-                </span>
-              </a>
+            <li class="grid gap-3 border-b border-fog py-6 md:grid-cols-[3rem_minmax(0,14rem)_minmax(0,1fr)_10.5rem] md:items-baseline md:gap-6">
+              <span class="text-xs font-semibold tracking-[0.2em] text-signal-ink">{n(i)}</span>
+              <a href={`#${s.slug}`} class="font-editorial text-base tracking-normal text-ink hover:text-signal">{s.title}</a>
+              <p class="text-ink/75">{s.oneLiner}</p>
+              {s.model ? (
+                <a href={u(`/projects?model=${s.slug}`)} class="inline-flex items-center gap-2 whitespace-nowrap text-sm font-semibold uppercase tracking-wide text-signal"><span class="link-u">Related projects</span><Icon name="arrow" class="size-3.5" /></a>
+              ) : (
+                <span class="text-sm text-mute md:text-right">With every model</span>
+              )}
             </li>
           ))
         }
@@ -42,7 +45,7 @@ const toc = [{ id: 'overview', label: 'Overview' }, ...services.map((s, i) => ({
 
     {
       services.map((s, i) => (
-        <DocSection id={s.slug} n={n(i)} kicker="Services" title={s.title} subtitle={s.subtitle} paragraphs={s.paragraphs} closing={s.closing} image={servicePhotos[s.slug]} imageAlt={s.title}>
+        <DocSection id={s.slug} n={n(i)} kicker={s.model ? "Delivery Models" : "With Every Model"} title={s.title} subtitle={s.subtitle} paragraphs={s.paragraphs} closing={s.closing} image={servicePhotos[s.slug]} imageAlt={s.title}>
           {s.approaches && (
             <div class="mt-12 grid gap-px overflow-hidden border border-fog bg-fog md:grid-cols-3">
               {s.approaches.map((a, k) => (
@@ -54,6 +57,12 @@ const toc = [{ id: 'overview', label: 'Overview' }, ...services.map((s, i) => ({
                 </article>
               ))}
             </div>
+          )}
+
+          {s.model && (
+            <p class="mt-10" data-reveal>
+              <a href={u(`/projects?model=${s.slug}`)} class="inline-flex items-center gap-2 font-semibold uppercase tracking-wide text-ink"><span class="link-u">{s.title} projects</span><Icon name="arrow" /></a>
+            </p>
           )}
 
           {s.list && (

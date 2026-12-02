@@ -26,27 +26,48 @@ Prueba de **texto justificado**: `/?text=justify` (se mantiene al navegar en esa
 
 ## Páginas
 
+Menú (correcciones del cliente, dic. 2026): **About · Delivery Models · Sectors · Projects · Safety · Subcontractors · Careers · Contact** (el logo lleva a la Home).
+
 | Ruta | Contenido |
 | --- | --- |
-| `/` | Home: Hero, Building on Experience (Our Foundation, A new chapter), What We Build, What We Do (Our Capabilities), Where We Build, Featured Projects, Safety & Quality, News & Insights, Contact / Offices |
-| `/services` | General Contracting, Construction Management, Design-Build, Alternative Project Delivery (Progressive Design-Build, Integrated Project Delivery, Custom Alternative Approaches), Pre-Construction Planning |
-| `/markets` | Intro, Institutional, Commercial, Industrial, Multi-Unit Residential, Transit, Our Approach, Building with purpose |
-| `/why-grascan-build` | A Better Approach to Building, Integrated Building & Civil, Client Focused, Lean & Hands On, Trade & Subcontractor Network, Our Competitive Advantage, Our Commitment |
-| `/health-safety` | Safety Is Fundamental, Our Approach to Safety (COR / ISO 45001, Safety & Emergency Preparedness, Employee Safety Portal, Subcontractor Safety, Construction Site Safety, Environmental & Hazard Management, Policies & Resources), A Commitment Shared by Everyone |
-| `/projects` y `/projects/[slug]` | Listado (estado "coming soon" mientras `src/content/projects` no tenga `.md`) y ficha de proyecto |
-| `/about` | About Grascan Build, Our Approach (+ Our Commitment), Our People, News & Insights |
-| `/careers` | Building Careers (Why Build Your Career With Us, Who We Look For), Career Opportunities (vacantes en `openings` de `src/pages/careers.astro`) |
-| `/news` y `/news/[slug]` | News & Insights |
-| `/contact` | Start a Project, General Inquiries, Offices, Building in Ontario + formulario (`?topic=project` preselecciona el tipo) |
+| `/` | Home (orden Kenaidan): Hero · Years in Business · What We Do (Delivery Models, una frase + Related projects) · What We Build (Sectors, Transit & Stations primero) · Safety First · Built on Experience + Our Foundation · Featured Projects · News & Insights · Contact |
+| `/delivery-models` | Antes `/services` (redirige). Cada modelo con una frase que lleva a sus proyectos (`/projects?model=slug`, referencia Percon) + texto completo del documento |
+| `/sectors` | Antes `/markets` (redirige). Sectors We Serve (referencia Matheson): Transit & Stations (foco en estaciones + Station & Civil Experience), Institutional, Commercial, Industrial, Multi-Unit Residential; cada sector enlaza a sus proyectos (`/projects?sector=slug`) |
+| `/health-safety` | Safety (atención especial): franja Safety First, Our Approach to Safety 1–7, Standards We Build To, A Commitment Shared by Everyone, formulario Report a Near Miss / Positive Recognition |
+| `/subcontractors` | Partner with Grascan Build (Matheson/Kenaidan): 3 pasos, Tender Opportunities, Become a Supplier (CCDC 11), Station & Civil Experience, DEI, Buy Ontario, Subcontractor Safety, Talk to Us |
+| `/subcontractors/tender-opportunities` | Lista de tenders (editable en `/admin`) |
+| `/subcontractors/become-a-partner` | Formulario Become a Supplier / Trade Partner con subida del CCDC 11 (referencia Buttcon) |
+| `/commitment` | Our Commitment (Matheson): Safety, DEI, Buy Ontario, Community, Ethics, Environment, Accessibility |
+| `/why-grascan-build` | (ahora bajo About) A Better Approach to Building… |
+| `/projects` y `/projects/[slug]` | Listado con filtros por Delivery Model y Sector (también por URL) y ficha de proyecto |
+| `/about`, `/careers`, `/news`, `/contact` | Igual que antes (`/contact?topic=subcontractors` añadido) |
 | `/privacy`, `/terms`, `/thanks`, `404` | Legales (placeholder), confirmación, error |
+
+### Tender Opportunities: panel `/admin`
+
+Cada tender es un archivo en `src/content/tenders/` (campos: proyecto, ubicación, sector, paquetes, fecha de cierre, estado, estimador, enlace a documentos, requisitos DEI/Buy Ontario/experiencia). Un tender con la fecha de cierre pasada se muestra como **Closed** automáticamente.
+
+Un administrador interno los edita sin tocar código desde **`/admin`** (Decap CMS, `public/admin/config.yml`): crea, edita o borra un tender, guarda, y el sitio se recompila solo.
+- **Netlify (recomendado)**: Site settings → Identity → Enable; Registration: *Invite only*; Services → *Git Gateway* → Enable; invitar al administrador por email.
+- **GitHub Pages**: cambiar el `backend` de `config.yml` a `github` con un proxy OAuth (comentado en el archivo).
+- **En local**: `npx decap-server` + `npm run dev` y abrir `/admin/`.
+- `src/content/tenders/example-station-entrance.md` es una **ficha de ejemplo** (marcada "Example"): borrarla cuando haya tenders reales.
+
+### Formularios nuevos
+
+- `trade-partner` (Become a Supplier / Trade Partner, con CCDC 11 adjunto, máx. 16 MB): las solicitudes deben llegar al email de estimating → en Netlify: *Forms → trade-partner → Form notifications → Email* a estimating@…; poner también el email en `site.estimatingEmail`.
+- `near-miss` (Safety): reportes de near miss / reconocimiento positivo.
 
 ## Dónde se cambia el contenido
 
 | Qué | Archivo |
 | --- | --- |
-| Nombre, email, teléfono, redes, oficina, menú, mapa del sitio, sectores | `src/site.config.ts` |
+| Nombre, **tagline**, email, email de estimating, teléfono, redes, oficina, menú, sectores | `src/site.config.ts` |
+| Subcontractors, DEI, Buy Ontario, formulario CCDC 11, Our Commitment | `src/data/subcontractors.ts` |
+| Tenders | `/admin` o `src/content/tenders/` |
+| Experiencia en estaciones (alcances y referencias de proyectos) | `stationExperience` en `src/data/sections.ts` |
 | Textos de Home, About, Services, News, Contact | `src/data/services.ts` |
-| Textos de Markets, Why Grascan Build, Health & Safety, Careers | `src/data/sections.ts` |
+| Textos de Sectors, Why Grascan Build, Safety, Careers | `src/data/sections.ts` |
 | Proyectos (un `.md` por proyecto) | `src/content/projects/` |
 | Noticias (un `.md` por noticia) | `src/content/news/` |
 | **Paleta de colores** | `src/styles/global.css` → bloque `@theme` (ver abajo) |

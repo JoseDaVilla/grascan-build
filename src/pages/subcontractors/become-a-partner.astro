@@ -1,0 +1,183 @@
+---
+/**
+ * SUBCONTRACTORS · BECOME A SUPPLIER / TRADE PARTNER (referencia Buttcon): formulario con el CCDC 11 adjunto.
+ * Las solicitudes deben llegar al email de estimating:
+ *  - En Netlify: Forms → "trade-partner" → Form notifications → email a estimating@… (ver README).
+ *  - En otro hosting: `site.formEndpoint` (Formspree / Basin) con destino estimating@….
+ * Incluye los campos pedidos por el cliente para tenders: DEI (auto-identificación opcional), Buy Ontario y
+ * experiencia relacionada (estaciones / civil). No incluye organigrama (el cliente pidió no hacerlo).
+ */
+import { u } from '@/lib/url';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Eyebrow from '@/components/Eyebrow.astro';
+import { site, sectors } from '@/site.config';
+import { becomePartner as bp } from '@/data/subcontractors';
+import { photos } from '@/data/photos';
+
+const estimating = site.estimatingEmail || site.email;
+const check = 'mt-0.5 size-4 shrink-0 accent-(--color-steel)';
+---
+
+<Base darkHero title="Become a Supplier / Trade Partner" description={bp.lead}>
+  <PageHero image={photos.facadeCrew} eyebrow="Subcontractors" title="Become a Supplier /|Trade Partner" accent={['Partner']} lead={bp.lead} />
+
+  <section class="py-16 md:py-24">
+    <div class="container-x grid gap-14 lg:grid-cols-12">
+      <aside class="lg:col-span-4">
+        <div class="lg:sticky lg:top-[calc(var(--header-h)+2.5rem)]" data-reveal>
+          <Eyebrow class="mb-5 text-signal-ink">Prequalification</Eyebrow>
+          <h2 class="font-editorial text-xl tracking-normal">{bp.ccdc.title}</h2>
+          <p class="mt-4 text-ink/75">{bp.ccdc.text}</p>
+          <a href={bp.ccdc.link} target="_blank" rel="noopener" class="mt-4 inline-block font-semibold text-ink"><span class="link-u">Get the CCDC 11 form at ccdc.org</span></a>
+          <ol class="mt-10 space-y-4 border-t border-fog pt-8 text-sm text-ink/75">
+            <li><strong class="text-ink">1.</strong> Complete and sign your CCDC 11.</li>
+            <li><strong class="text-ink">2.</strong> Fill in this form and attach it (PDF, max. {bp.maxFileMb} MB).</li>
+            <li><strong class="text-ink">3.</strong> Our estimating team reviews it and adds you to the bidders list for your trade.</li>
+          </ol>
+          {estimating && <p class="mt-8 text-sm text-mute">Questions? <a class="link-u text-ink" href={`mailto:${estimating}`}>{estimating}</a></p>}
+        </div>
+      </aside>
+
+      <form name="trade-partner" method="POST" enctype="multipart/form-data" action={site.formEndpoint || u('/thanks')} data-netlify="true" netlify-honeypot="bot-field" class="lg:col-span-8">
+        <input type="hidden" name="form-name" value="trade-partner" />
+        <input type="hidden" name="subject" value="New supplier / trade partner request (CCDC 11)" />
+        <p hidden><label>Don't fill this out: <input name="bot-field" /></label></p>
+
+        <!-- 1 · Empresa y contacto -->
+        <fieldset class="border-t border-fog pt-8">
+          <legend class="eyebrow text-signal-ink">1 · Company & contact</legend>
+          <div class="mt-6 grid gap-8 md:grid-cols-2">
+            <div class="field md:col-span-2"><label class="field-label" for="t-company">Company legal name *</label><input class="input" id="t-company" name="company" required autocomplete="organization" /></div>
+            <div class="field"><label class="field-label" for="t-name">Contact name *</label><input class="input" id="t-name" name="name" required autocomplete="name" /></div>
+            <div class="field"><label class="field-label" for="t-title">Title</label><input class="input" id="t-title" name="title" autocomplete="organization-title" /></div>
+            <div class="field"><label class="field-label" for="t-email">Email *</label><input class="input" id="t-email" name="email" type="email" required autocomplete="email" /></div>
+            <div class="field"><label class="field-label" for="t-phone">Phone *</label><input class="input" id="t-phone" name="phone" type="tel" required autocomplete="tel" /></div>
+            <div class="field md:col-span-2"><label class="field-label" for="t-address">Business address *</label><input class="input" id="t-address" name="address" required autocomplete="street-address" placeholder="Street, city, province, postal code" /></div>
+            <div class="field"><label class="field-label" for="t-website">Website</label><input class="input" id="t-website" name="website" type="url" autocomplete="url" placeholder="https://" /></div>
+            <div class="field"><label class="field-label" for="t-years">Years in business</label><input class="input" id="t-years" name="years" type="number" min="0" inputmode="numeric" /></div>
+          </div>
+        </fieldset>
+
+        <!-- 2 · Tipo de empresa y oficios -->
+        <fieldset class="mt-14 border-t border-fog pt-8">
+          <legend class="eyebrow text-signal-ink">2 · Business type & trades</legend>
+          <div class="mt-6 grid gap-8 md:grid-cols-2">
+            <div class="field">
+              <label class="field-label" for="t-type">Business type *</label>
+              <select class="input" id="t-type" name="business-type" required>
+                <option value="">Select…</option>
+                {bp.types.map((t) => <option>{t}</option>)}
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="t-area">Service area *</label>
+              <select class="input" id="t-area" name="service-area" required>
+                <option value="">Select…</option>
+                {bp.serviceAreas.map((t) => <option>{t}</option>)}
+              </select>
+            </div>
+          </div>
+          <p class="field-label mt-8">Trades / scopes of work *</p>
+          <div class="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2" data-require-one="trades">
+            {bp.trades.map((t) => <label class="flex items-start gap-3 text-ink/85"><input type="checkbox" name="trades" value={t} class={check} />{t}</label>)}
+          </div>
+          <p class="mt-2 hidden text-sm text-danger" data-require-error="trades">Select at least one trade.</p>
+          <p class="field-label mt-8">Sectors of interest</p>
+          <div class="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            {sectors.map((t) => <label class="flex items-start gap-3 text-ink/85"><input type="checkbox" name="sectors" value={t} class={check} />{t}</label>)}
+          </div>
+        </fieldset>
+
+        <!-- 3 · Precalificación: CCDC 11 y documentos -->
+        <fieldset class="mt-14 border-t border-fog pt-8">
+          <legend class="eyebrow text-signal-ink">3 · Prequalification documents</legend>
+          <div class="mt-6 grid gap-8 md:grid-cols-2">
+            <div class="field md:col-span-2">
+              <label class="field-label" for="t-ccdc">Upload CCDC 11 * <span class="font-normal text-mute">(PDF, max. {bp.maxFileMb} MB)</span></label>
+              <input class="input file:mr-4 file:border-0 file:bg-steel file:px-4 file:py-2 file:text-bone" id="t-ccdc" name="ccdc11" type="file" accept=".pdf,application/pdf" required data-max-mb={bp.maxFileMb} />
+            </div>
+            <div class="field md:col-span-2">
+              <label class="field-label" for="t-docs">Supporting documents <span class="font-normal text-mute">(optional: WSIB clearance, COR certificate, insurance certificate)</span></label>
+              <input class="input file:mr-4 file:border-0 file:bg-concrete file:px-4 file:py-2 file:text-ink" id="t-docs" name="supporting-documents" type="file" accept=".pdf,image/*" data-max-mb={bp.maxFileMb} />
+            </div>
+            <div class="field"><label class="field-label" for="t-wsib">WSIB account number</label><input class="input" id="t-wsib" name="wsib" /></div>
+            <div class="field">
+              <label class="field-label" for="t-cor">COR / ISO 45001 certified</label>
+              <select class="input" id="t-cor" name="cor">
+                <option value="">Select…</option>
+                <option>Yes</option>
+                <option>In progress</option>
+                <option>No</option>
+              </select>
+            </div>
+            <div class="field md:col-span-2"><label class="field-label" for="t-bonding">Bonding capacity / surety</label><input class="input" id="t-bonding" name="bonding" placeholder="e.g. single project limit, aggregate, surety company" /></div>
+          </div>
+        </fieldset>
+
+        <!-- 4 · Experiencia relacionada (estaciones / civil) -->
+        <fieldset class="mt-14 border-t border-fog pt-8">
+          <legend class="eyebrow text-signal-ink">4 · Related experience</legend>
+          <div class="mt-6 grid gap-8">
+            <div class="field">
+              <label class="field-label" for="t-experience">Relevant experience, including transit station or related civil work</label>
+              <textarea class="input" id="t-experience" name="experience" rows="5" placeholder="Recent projects: name, owner, your scope, value and year."></textarea>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- 5 · DEI y Buy Ontario -->
+        <fieldset class="mt-14 border-t border-fog pt-8">
+          <legend class="eyebrow text-signal-ink">5 · Diversity & Buy Ontario</legend>
+          <div class="mt-6 grid gap-8 md:grid-cols-2">
+            <div class="field">
+              <label class="field-label" for="t-ontario">Is your business based in Ontario?</label>
+              <select class="input" id="t-ontario" name="ontario-based">
+                <option value="">Select…</option>
+                <option>Yes, head office in Ontario</option>
+                <option>Ontario location / branch</option>
+                <option>No</option>
+              </select>
+            </div>
+            <div class="field"><label class="field-label" for="t-cert">Diversity certification <span class="font-normal text-mute">(if any)</span></label><input class="input" id="t-cert" name="diversity-certification" placeholder="e.g. CAMSC, WBE Canada, CGLCC" /></div>
+          </div>
+          <p class="field-label mt-8">Diverse supplier self-identification <span class="font-normal text-mute">(optional)</span></p>
+          <div class="mt-3 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            {bp.diverse.map((t) => <label class="flex items-start gap-3 text-ink/85"><input type="checkbox" name="diverse-supplier" value={t} class={check} />{t}</label>)}
+          </div>
+          <p class="mt-4 text-sm text-mute">Self-identification is voluntary and is used only to meet the diversity and social procurement requirements of our tenders.</p>
+        </fieldset>
+
+        <div class="mt-14 flex flex-col gap-6 border-t border-fog pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <label class="flex max-w-md items-start gap-3 text-sm text-ink/75"><input type="checkbox" name="consent" required class={check} />I confirm the information is accurate and agree to the <a href={u('/privacy')} class="underline underline-offset-4">privacy policy</a>. *</label>
+          <button type="submit" class="btn btn-primary">Submit to estimating</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Validación extra: al menos un oficio marcado y tamaño máximo de los archivos
+  const form = document.querySelector<HTMLFormElement>('form[name="trade-partner"]');
+  form?.addEventListener('submit', (e) => {
+    let ok = true;
+    form.querySelectorAll<HTMLElement>('[data-require-one]').forEach((group) => {
+      const name = group.dataset.requireOne!;
+      const any = group.querySelector('input:checked');
+      form.querySelector(`[data-require-error="${name}"]`)?.classList.toggle('hidden', !!any);
+      if (!any) ok = false;
+    });
+    form.querySelectorAll<HTMLInputElement>('input[type="file"][data-max-mb]').forEach((input) => {
+      const max = Number(input.dataset.maxMb) * 1024 * 1024;
+      const big = [...(input.files ?? [])].some((f) => f.size > max);
+      input.setCustomValidity(big ? `The file must be ${input.dataset.maxMb} MB or smaller.` : '');
+      if (big) {
+        input.reportValidity();
+        ok = false;
+      }
+    });
+    if (!ok) e.preventDefault();
+  });
+  form?.querySelectorAll<HTMLInputElement>('input[type="file"]').forEach((i) => i.addEventListener('change', () => i.setCustomValidity('')));
+</script>

@@ -163,31 +163,41 @@ const counterIO = new IntersectionObserver(
 document.querySelectorAll('[data-count]').forEach((el) => counterIO.observe(el));
 
 /* ---------------- Filters ---------------- */
+// Varias barras (p. ej. Delivery Model y Sector) pueden filtrar la misma rejilla: se combinan (Y).
+// ?model=design-build o ?sector=transit en la URL preseleccionan el filtro correspondiente.
+const filterState = new Map<string, Map<HTMLElement, string>>();
 document.querySelectorAll<HTMLElement>('[data-filter-group]').forEach((group) => {
-  const target = document.getElementById(group.dataset.filterGroup!);
+  const id = group.dataset.filterGroup!;
+  const target = document.getElementById(id);
   if (!target) return;
+  if (!filterState.has(id)) filterState.set(id, new Map());
+  const state = filterState.get(id)!;
+  state.set(group, 'all');
   const buttons = group.querySelectorAll<HTMLButtonElement>('[data-filter]');
   const items = target.querySelectorAll<HTMLElement>('[data-tags]');
   const empty = target.parentElement?.querySelector<HTMLElement>('[data-filter-empty]');
-  buttons.forEach((btn) =>
-    btn.addEventListener('click', () => {
-      const f = btn.dataset.filter!;
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      const match = (item: HTMLElement) => f === 'all' || item.dataset.tags!.split('|').includes(f);
-      const visible = [...items].filter(match).length;
-      const apply = () =>
-        items.forEach((item) => {
-          const show = match(item);
-          item.hidden = !show;
-          if (show) item.querySelectorAll('[data-reveal], .draw').forEach((el) => el.classList.add('is-in'));
-          if (show) item.classList.add('is-in');
-        });
-      // View Transitions API para un reacomodo suave (si existe)
-      if ('startViewTransition' in document && !reduceMotion) (document as any).startViewTransition(apply);
-      else apply();
-      if (empty) empty.hidden = visible > 0;
-    }),
-  );
+  const select = (btn: HTMLButtonElement, animate = true) => {
+    state.set(group, btn.dataset.filter!);
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    const filters = [...state.values()];
+    const match = (item: HTMLElement) => filters.every((f) => f === 'all' || item.dataset.tags!.split('|').includes(f));
+    const visible = [...items].filter(match).length;
+    const apply = () =>
+      items.forEach((item) => {
+        const show = match(item);
+        item.hidden = !show;
+        if (show) item.querySelectorAll('[data-reveal], .draw').forEach((el) => el.classList.add('is-in'));
+        if (show) item.classList.add('is-in');
+      });
+    // View Transitions API para un reacomodo suave (si existe)
+    if (animate && 'startViewTransition' in document && !reduceMotion) (document as any).startViewTransition(apply);
+    else apply();
+    if (empty) empty.hidden = visible > 0;
+  };
+  buttons.forEach((btn) => btn.addEventListener('click', () => select(btn)));
+  const param = group.dataset.filterParam && new URLSearchParams(location.search).get(group.dataset.filterParam);
+  const initial = param && [...buttons].find((b) => b.dataset.filter === param);
+  if (initial) select(initial, false);
 });
 
 /* ---------------- Lightbox ---------------- */

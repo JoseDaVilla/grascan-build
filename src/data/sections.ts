@@ -5,6 +5,27 @@
  */
 
 /* ------------------------------------------------------------------ */
+/*  STATION & CIVIL EXPERIENCE (pedido del cliente: "our website should focus on our station building";
+ *  "Experience, related station civil experience, and any other related experience").
+ *  `projects`: PENDIENTE del cliente. Añadir aquí sus referencias reales; mientras esté vacío se muestra
+ *  el aviso "Project references available on request".                                          */
+/* ------------------------------------------------------------------ */
+export const stationExperience = {
+  title: 'Station Building, Backed by Civil Experience',
+  intro: 'Stations sit where building construction meets civil infrastructure. Grascan Build brings both together: building teams focused on stations and transit facilities, supported by Grascan’s civil experience in active transportation corridors since 1987.',
+  scopes: [
+    { title: 'Stations & Entrances', text: 'New stations, station entrances, concourses and passenger facilities.' },
+    { title: 'Platforms & Canopies', text: 'Platform construction, extensions, canopies and shelters.' },
+    { title: 'Accessibility Upgrades', text: 'Elevators, ramps, tactile and wayfinding improvements in operating stations.' },
+    { title: 'Operations & Maintenance Facilities', text: 'Bus and rail garages, maintenance and storage buildings, operator facilities.' },
+    { title: 'Civil & Site Works', text: 'Foundations, structures, site servicing, utilities, bus loops, roads and access, through the Grascan civil division.' },
+    { title: 'Active Corridor Construction', text: 'Staging, night and weekend work and coordination with transit authorities to keep service running.' },
+  ],
+  /** Referencias de proyectos (estaciones / civil relacionado). PENDIENTE del cliente. */
+  projects: [] as { name: string; client: string; scope: string; year?: string }[],
+};
+
+/* ------------------------------------------------------------------ */
 /*  MARKETS (página): intro + texto de cada mercado + Our Approach     */
 /* ------------------------------------------------------------------ */
 export const marketsPage = {
@@ -75,8 +96,9 @@ export const marketDetails: Record<string, { subtitle: string; paragraphs: strin
     closing: 'Delivering durable residential environments that support housing needs and the continued growth of our communities.',
   },
   transit: {
-    subtitle: 'Constructing the Facilities That Keep Communities Connected',
+    subtitle: 'Building the Stations and Facilities That Keep Communities Connected',
     paragraphs: [
+      'Station building is our primary focus. Grascan Build pursues transit stations, station entrances and accessibility upgrades, platforms and canopies, and the operational buildings that support them, combining building construction with the civil experience Grascan has developed working in and around active transportation corridors since 1987.',
       'Transit infrastructure is essential to the movement of people, the connection of communities, and the effective operation of transportation networks. The buildings and supporting facilities associated with these systems must meet demanding requirements for safety, functionality, durability, operational reliability, and coordination with existing infrastructure.',
       'Grascan Build focuses on construction opportunities within the transit sector, including facilities associated with public transportation networks, bus operations, rail systems, maintenance activities, and related transportation infrastructure. Our approach recognizes the importance of delivering these projects within complex operating environments where construction activities must be coordinated with technical requirements, project authorities, and the needs of multiple stakeholders.',
       'Transit-related building projects can involve maintenance and storage facilities, operational buildings, support spaces, renovations, and other specialized facilities required to maintain transportation services. These projects often bring together building construction, civil works, site servicing, utilities, structural systems, and specialized mechanical and electrical installations. Effective coordination among these disciplines is fundamental to successful execution.',
@@ -237,6 +259,28 @@ export const healthSafety = {
   ],
   principle: 'Our principle is simple: no project objective takes precedence over the health and safety of the people involved.',
   approachTitle: 'Our Approach to Safety',
+  /** Franja destacada bajo el hero (Safety First). */
+  pledge: {
+    title: 'Every Site. Every Shift. Every Person.',
+    motto: ['Plan with care.', 'Build with purpose.', 'Put people first.'],
+    pillars: [
+      { title: 'Planned before work begins', text: 'Hazards are identified and controlled at pre-construction, not discovered on site.' },
+      { title: 'Everyone has the authority to stop work', text: 'Any worker, trade partner or visitor can stop an unsafe task without consequence.' },
+      { title: 'One standard for every trade', text: 'Subcontractors work to the same safety expectations as our own crews.' },
+      { title: 'Learning from every near miss', text: 'Near misses and hazards are reported, reviewed and shared so they do not happen twice.' },
+    ],
+  },
+  /** Normas y marcos con los que se trabaja (sin afirmar certificaciones: su estado se confirmará con el cliente). */
+  standards: [
+    { title: 'Occupational Health and Safety Act (Ontario)', text: 'and O. Reg. 213/91, Construction Projects' },
+    { title: 'Certificate of Recognition (COR™)', text: 'Health and safety management framework recognized across Canada' },
+    { title: 'ISO 45001', text: 'International standard for occupational health and safety management systems' },
+    { title: 'Grascan safety program', text: 'Building on Grascan’s established safety resources since 1987' },
+  ],
+  report: {
+    title: 'Report a Near Miss or Recognize Safe Work',
+    text: 'A proactive tool for employees, trade partners and visitors: report a hazard or near miss before it becomes an incident, or recognize someone for working safely. Reports can be anonymous. In an emergency, call 911 first.',
+  },
   sections: [
     {
       id: 'cor',

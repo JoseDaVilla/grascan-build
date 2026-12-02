@@ -1,0 +1,42 @@
+---
+/**
+ * SUBCONTRACTORS · TENDER OPPORTUNITIES (pedido del cliente: lista que un administrador interno actualiza fácilmente).
+ * Los tenders salen de src/content/tenders (un .md por tender) y se editan desde /admin (Decap CMS, ver README).
+ * Referencias: Matheson (tarjeta de bid con estado, fecha, estimador) y Kenaidan "Bidding Opportunities".
+ */
+import { u } from '@/lib/url';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Button from '@/components/Button.astro';
+import TenderList from '@/components/TenderList.astro';
+import { tendersCopy, dei, buyOntario } from '@/data/subcontractors';
+import { photos } from '@/data/photos';
+---
+
+<Base darkHero title="Tender Opportunities" description={tendersCopy.lead}>
+  <PageHero image={photos.gardinerSite} eyebrow="Subcontractors" title="Tender|Opportunities" accent={['Opportunities']} lead={tendersCopy.lead} />
+
+  <section class="py-16 md:py-24">
+    <div class="container-x">
+      <TenderList />
+
+      <div class="mt-16 grid gap-px overflow-hidden border border-fog bg-fog md:grid-cols-3" data-reveal>
+        <div class="bg-concrete p-7">
+          <p class="eyebrow text-signal-ink">Not prequalified yet?</p>
+          <p class="mt-3 text-ink/80">Submit your CCDC 11 to be invited to future tenders in your trade.</p>
+          <div class="mt-6"><Button href={u('/subcontractors/become-a-partner')}>Become a trade partner</Button></div>
+        </div>
+        <div class="bg-bone p-7">
+          <p class="eyebrow text-signal-ink">{dei.title}</p>
+          <p class="mt-3 text-ink/80">Diverse-owned businesses are welcome to bid and can self-identify when they prequalify.</p>
+          <a href={u('/subcontractors#dei')} class="mt-6 inline-block font-semibold uppercase tracking-wide text-ink"><span class="link-u">DEI for tenders</span></a>
+        </div>
+        <div class="bg-bone p-7">
+          <p class="eyebrow text-signal-ink">{buyOntario.title}</p>
+          <p class="mt-3 text-ink/80">{buyOntario.subtitle} Ontario-based trade partners and suppliers are prioritized wherever possible.</p>
+          <a href={u('/subcontractors#buy-ontario')} class="mt-6 inline-block font-semibold uppercase tracking-wide text-ink"><span class="link-u">Buy Ontario</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
