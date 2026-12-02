@@ -50,6 +50,10 @@ const speculation = {
 <html lang="en" id="top">
   <head>
     <meta charset="utf-8" />
+    <!-- Netlify Identity envía las invitaciones / recuperación de contraseña a la home (#invite_token=…): se pasan al panel /admin -->
+    <script is:inline define:vars={{ admin: u('/admin/') }}>
+      if (/(invite|recovery|confirmation|email_change)_token=/.test(location.hash)) location.replace(admin + location.hash);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
