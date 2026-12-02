@@ -26,6 +26,7 @@ collections:
     slug: '{{year}}-{{slug}}'
     summary: '{{title}} · closes {{closing}} · {{status}}'
     sortable_fields: ['closing', 'title', 'status']
+    editor: { preview: false }
     fields:
       - { name: title, label: Project / tender name, widget: string }
       - { name: location, label: Location, widget: string, hint: 'e.g. Toronto, Ontario' }
@@ -35,7 +36,7 @@ collections:
         required: false
         options: ['Transit & Stations', 'Institutional', 'Commercial', 'Industrial', 'Multi-Unit Residential']
       - { name: owner, label: Owner / client, widget: string, required: false }
-      - { name: packages, label: Packages / trades being tendered, widget: list, required: false, hint: 'One per line, e.g. Concrete & formwork' }
+      - { name: packages, label: Packages / trades being tendered, widget: list, required: false, hint: 'Separate with commas, e.g. Concrete & formwork, Masonry, Electrical' }
       - { name: closing, label: Closing date & time (Toronto time), widget: datetime, picker_utc: false }
       - { name: status, label: Status, widget: select, options: ['Open', 'Closed', 'Awarded'], default: 'Open' }
       - { name: siteMeeting, label: Site meeting, widget: string, required: false, hint: 'e.g. Mandatory site meeting, Jan 20 at 10:00 AM' }
@@ -43,6 +44,6 @@ collections:
       - { name: email, label: Estimator email, widget: string, required: false }
       - { name: phone, label: Estimator phone, widget: string, required: false }
       - { name: documents, label: Link to tender documents, widget: string, required: false, hint: 'Procore, SharePoint, Dropbox… (leave empty if documents are sent on request)' }
-      - { name: requirements, label: Requirements (DEI, Buy Ontario, experience…), widget: list, required: false }
+      - { name: requirements, label: Requirements (DEI, Buy Ontario, experience…), widget: list, required: false, hint: 'Separate with commas' }
       - { name: example, label: Example listing (prototype only), widget: boolean, default: false }
       - { name: body, label: Notes, widget: text, required: false }
